@@ -82,6 +82,14 @@ https://drive.google.com/file/d/12eYSalTG4fN4n944PQGZXwHEYOvGskc1/view?usp=shari
 
 <p align="center">
 
+📸 Screenshots
+
+<img width="1536" height="864" alt="image" src="https://github.com/user-attachments/assets/025f77b8-e2f2-4129-b3ae-dec763497ea5" />
+<img width="1536" height="864" alt="image" src="https://github.com/user-attachments/assets/d1dc7995-853e-4879-9015-be26ad780749" />
+<img width="1536" height="864" alt="image" src="https://github.com/user-attachments/assets/5fda8407-e5ed-4ab3-b690-a0cf7e5eda59" />
+
+
+
 **KHETILENSE**
 
 *Smarter Plant Health. Stronger Agricultural Futures.*
