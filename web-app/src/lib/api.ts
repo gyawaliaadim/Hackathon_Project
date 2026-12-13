@@ -4,15 +4,22 @@ const BASE_URL =
 export type ItemSummary = {
   item_id: string;
   filename: string;
+  disease?: string | null;
+  confidence?: number | null;
   status?: string;
   message?: string;
 };
 
 export type ChatMessage = {
   id?: string | number;
+  item_id?: string;
   role: "user" | "assistant" | "ai";
   content: string;
+  created_at?: string | null;
+  contexts?: unknown;
 };
+
+export type ItemAssetKind = "original" | "disease";
 
 async function parseError(res: Response, fallback: string): Promise<never> {
   const err = await res.json().catch(() => null);
@@ -26,6 +33,14 @@ export async function fetchItems(): Promise<ItemSummary[]> {
   return Array.isArray(data) ? data : data.items ?? [];
 }
 
+export async function fetchItem(itemId: string): Promise<ItemSummary> {
+  const res = await fetch(`${BASE_URL}/v1/items/${itemId}`, {
+    cache: "no-store",
+  });
+  if (!res.ok) await parseError(res, "Failed to fetch item");
+  return res.json();
+}
+
 export async function uploadItem(file: File): Promise<ItemSummary> {
   const formData = new FormData();
   formData.append("file", file);
@@ -34,7 +49,7 @@ export async function uploadItem(file: File): Promise<ItemSummary> {
     method: "POST",
     body: formData,
   });
-  if (!res.ok) await parseError(res, "Failed to upload item");
+  if (!res.ok) await parseError(res, "Failed to upload leaf image");
   return res.json();
 }
 
@@ -44,11 +59,10 @@ export async function deleteItem(itemId: string): Promise<void> {
   });
   if (!res.ok) await parseError(res, "Failed to delete item");
 }
-export type ItemAssetKind = "output" | "mask" | "original";
 
 export function getItemDownloadUrl(
   itemId: string,
-  kind: ItemAssetKind = "output"
+  kind: ItemAssetKind = "original"
 ): string {
   return `${BASE_URL}/v1/items/${itemId}/download?kind=${kind}`;
 }
@@ -65,7 +79,7 @@ export async function fetchChat(itemId: string): Promise<ChatMessage[]> {
 export async function sendChatMessage(
   itemId: string,
   question: string
-): Promise<{ status?: string; answer: string }> {
+): Promise<{ status?: string; answer: string; disease?: string | null }> {
   const res = await fetch(`${BASE_URL}/v1/chat/`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

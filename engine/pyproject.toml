@@ -1,3 +1,4 @@
+
 [project]
 name = "engine"
 version = "0.1.0"
@@ -7,18 +8,45 @@ authors = [
     { name = "Aadim Gyawali", email = "110762518+gyawaliaadim@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
+
 dependencies = [
+    # Backend
     "fastapi>=0.168.0",
-    "kaggle>=2.2.5",
-    "matplotlib>=3.11.2",
+    "uvicorn>=0.56.0",
+    "sqlalchemy>=2.1.10",
+    "python-multipart>=0.0.34",
+    "python-dotenv>=1.2.2",
+
+    # Data Science
     "numpy>=2.5.5",
     "pandas>=3.1.2",
     "scikit-learn>=1.10.0",
+    "scipy>=1.17.1",
+
+    # Visualization
+    "matplotlib>=3.11.2",
     "seaborn>=0.13.2",
-    "sqlalchemy>=2.1.10",
+
+    # Deep Learning
     "tensorflow>=2.22.0",
     "torch>=2.15.0",
-    "uvicorn>=0.56.0",
+    "torchvision>=0.26.0",
+    "segmentation-models-pytorch>=0.6.0",
+
+    # Computer Vision
+    "opencv-python>=5.1.0.95",
+    "albumentations>=2.0.8",
+
+    # NLP and LLM
+    "transformers>=5.7.0",
+    "sentence-transformers>=5.4.1",
+    "spacy>=3.8.14",
+    "en-core-web-sm",
+    "huggingface-hub>=1.12.2",
+
+    # Utilities
+    "kaggle>=2.2.5",
+    "pypdf>=6.10.2",
 ]
 
 [project.scripts]
@@ -33,3 +61,6 @@ dev = [
     "ipykernel>=7.4.0",
     "jupyter>=1.1.1",
 ]
+
+[tool.uv.sources]
+en-core-web-sm = { url = "https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl" }

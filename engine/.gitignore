@@ -6,3 +6,12 @@ Dataset
 model_files
 Dataset
 outputs
+**/__pycache__/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+venv/
+.venv/
+env/
+bin/
