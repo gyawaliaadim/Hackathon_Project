@@ -13,10 +13,10 @@ warnings.filterwarnings("ignore")
 
 working_dir = os.path.dirname(os.path.abspath(__file__))
 model_path = os.path.join(working_dir, "trained_model", "crop_disease_model.keras")
-class_indices_path = os.path.join(working_dir, "class_indices.json")
+class_names_path = os.path.join(working_dir, "trained_model", "class_names.json")
 
 _model = None
-_class_indices = None
+_class_names = None
 
 
 def get_model():
@@ -28,28 +28,32 @@ def get_model():
     return _model
 
 
-def get_class_indices() -> dict:
-    global _class_indices
-    if _class_indices is None:
-        if not os.path.exists(class_indices_path):
-            raise FileNotFoundError(f"class_indices.json not found at: {class_indices_path}")
-        with open(class_indices_path, "r", encoding="utf-8") as f:
-            _class_indices = json.load(f)
-    return _class_indices
+def get_class_names() -> list[str]:
+    global _class_names
+    if _class_names is None:
+        if not os.path.exists(class_names_path):
+            raise FileNotFoundError(f"class_names.json not found at: {class_names_path}")
+        with open(class_names_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+        if isinstance(data, list):
+            _class_names = [str(item) for item in data]
+        elif isinstance(data, dict):
+            _class_names = [str(data[str(i)]) for i in range(len(data)) if str(i) in data]
+        else:
+            raise ValueError(f"Unsupported JSON format in {class_names_path}")
+    return _class_names
 
 
 def _get_target_size(model, default_size=(128, 128)) -> tuple[int, int]:
     shape = model.input_shape
     if isinstance(shape, list):
         shape = shape[0]
-    # Keras channels_last shape is (batch, height, width, channels)
     height = shape[1] or default_size[0]
     width = shape[2] or default_size[1]
     return int(height), int(width)
 
 
 def load_and_preprocess_image(image_input, target_size=(128, 128)):
-    # PIL Image.resize expects (width, height)
     height, width = target_size[0], target_size[1]
     img = Image.open(image_input).convert("RGB")
     img = img.resize((width, height))
@@ -59,15 +63,18 @@ def load_and_preprocess_image(image_input, target_size=(128, 128)):
     return img_array
 
 
-def predict_image_class(model, image_input, class_indices: dict):
+def predict_image_class(model, image_input, class_names: list[str]):
     target_size = _get_target_size(model, default_size=(128, 128))
     preprocessed_img = load_and_preprocess_image(image_input, target_size=target_size)
     predictions = model.predict(preprocessed_img, verbose=0)
     predicted_class_index = int(np.argmax(predictions, axis=1)[0])
     confidence = float(predictions[0][predicted_class_index])
-    predicted_class_name = class_indices.get(
-        str(predicted_class_index), f"Class_{predicted_class_index}"
-    )
+
+    if 0 <= predicted_class_index < len(class_names):
+        predicted_class_name = class_names[predicted_class_index]
+    else:
+        predicted_class_name = f"Class_{predicted_class_index}"
+
     return predicted_class_name, confidence, predicted_class_index
 
 
@@ -75,7 +82,7 @@ async def predict(
     file: Union[UploadFile, bytes, bytearray, Image.Image, io.BytesIO, str, os.PathLike] = File(...)
 ) -> dict:
     model = get_model()
-    class_indices = get_class_indices()
+    class_names = get_class_names()
 
     if isinstance(file, (bytes, bytearray)):
         if not file:
@@ -98,7 +105,7 @@ async def predict(
     else:
         raise TypeError(f"Unsupported input type for predict(): {type(file)}")
 
-    disease_name, confidence, class_idx = predict_image_class(model, source, class_indices)
+    disease_name, confidence, class_idx = predict_image_class(model, source, class_names)
     return {
         "disease": disease_name,
         "confidence": round(confidence, 4),

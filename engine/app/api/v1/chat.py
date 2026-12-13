@@ -10,6 +10,12 @@ from sqlalchemy.orm import Session, declarative_base
 from app.api.v1.items import ITEM
 from app.core.database import SessionLocal
 
+import os
+import urllib.error
+import urllib.request
+import json
+
+
 Base = declarative_base()
 
 
@@ -47,24 +53,54 @@ def _call_chat_service(chat_fn, item_id: str, question: str, disease: Optional[s
         return chat_fn(ChatRequest(item_id=item_id, question=question))
     return chat_fn(item_id, question)
 
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434/api/chat")
+OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "tinyllama")
+
+
+def _ask_ollama(disease: Optional[str], question: str) -> Optional[str]:
+    system_prompt = (
+        "You are a concise agricultural and plant-pathology assistant helping with "
+        "PlantVillage crop leaf disease questions. Give practical, clear advice. First explain what the disease is, then only ",
+    )
+    user_prompt = (
+        f"Detected crop/disease: {disease}\nQuestion: {question}"
+        if disease
+        else f"Question: {question}"
+    )
+
+    payload = {
+        "model": OLLAMA_MODEL,
+        "stream": False,
+        "messages": [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ],
+    }
+
+    req = urllib.request.Request(
+        OLLAMA_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+            content = (data.get("message") or {}).get("content")
+            return content.strip() if isinstance(content, str) and content.strip() else None
+    except (urllib.error.URLError, TimeoutError, ValueError, KeyError) as e:
+        print(f"[chat] Ollama request failed ({OLLAMA_URL}, model={OLLAMA_MODEL}): {e}")
+        return None
+
 
 def generate_ai_reply(db: Session, item_id: str, question: str) -> tuple[str, Optional[str]]:
     item = db.query(ITEM).filter(ITEM.item_id == item_id).first()
     disease = item.disease if item else None
-    enriched_question = (
-        f"[Detected crop/disease: {disease}] {question}" if disease else question
-    )
 
-    try:
-        from app.services.chat_services.chat_service import chat  # type: ignore
-
-        res = _call_chat_service(chat, item_id, enriched_question, disease)
-        if isinstance(res, str):
-            return res, disease
-        if hasattr(res, "answer") and res.answer:
-            return res.answer, disease
-    except Exception as e:
-        print(f"[chat] AI service fallback triggered: {e}")
+    ollama_reply = _ask_ollama(disease, question)
+    if ollama_reply:
+        return ollama_reply, disease
 
     if disease:
         return (
@@ -77,7 +113,6 @@ def generate_ai_reply(db: Session, item_id: str, question: str) -> tuple[str, Op
         f"Received your crop question about item {item_id}: {question}",
         None,
     )
-
 
 @router.post("/", response_model=ChatResponse)
 def chat_docs(request: ChatRequest):
