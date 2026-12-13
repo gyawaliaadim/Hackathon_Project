@@ -3,3 +3,6 @@ Plant_Disease_Prediction_Dataset
 datasets
 .venv
 Dataset
+model_files
+Dataset
+outputs
