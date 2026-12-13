@@ -15,7 +15,7 @@ KHETILENSE is an AI-powered web application that identifies plant diseases from 
 
 ### Application Screenshots
 
-![KHETILENSE Home Page](docs/screenshots/home.png)
+<img width="1536" height="864" alt="image" src="https://github.com/user-attachments/assets/025f77b8-e2f2-4129-b3ae-dec763497ea5" />
 
 *Home page. The 93% readout is illustrative, not an actual model result.*
 
