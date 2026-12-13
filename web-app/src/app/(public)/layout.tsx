@@ -16,8 +16,8 @@ export default function Layout({
 
       <div className="flex flex-col justify-center items-center h-full w-full">
         {children}
-        <Footer />
       </div>
+      <Footer />
     </div>
   );
 }
