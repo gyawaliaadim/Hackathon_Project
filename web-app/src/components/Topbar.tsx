@@ -16,7 +16,10 @@ import ToggleTheme from "@/components/ToggleTheme";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
+  { href: "/problem", label: "Problem" },
+  { href: "/solution", label: "Solution" },
+  { href: "/impact", label: "Impact" },
+  { href: "/team", label: "Team" },
 ];
 
 export default function Topbar({ className = "" }: { className?: string }) {
@@ -33,7 +36,7 @@ export default function Topbar({ className = "" }: { className?: string }) {
         onClick={() => navigate("/")}
         className="flex items-center gap-2.5 font-bold text-lg cursor-pointer"
       >
-        <Image src="/logo.png" alt="Kheti Lens Logo" width={36} height={36} />
+        <Image src="/logo.png" alt="Kheti Lens Logo" width={100} height={100} />
         <span>Kheti Lens</span>
       </button>
 
