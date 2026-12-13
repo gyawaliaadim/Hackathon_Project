@@ -1,0 +1,2 @@
+# Ignore the trained_model directory inside engine/app/ml/
+/ml/trained_model/
