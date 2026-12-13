@@ -1,5 +1,6 @@
 # 🌱 KHETILENSE
 ### AI-Powered Plant Disease Detection
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/940467b6-d1c2-4c5d-b6a9-2333d22f7489" />
 
 **Hackathon Theme:** AI for Climate Change
 
@@ -33,15 +34,13 @@ The project explores how artificial intelligence can support smarter and more in
 
 ## 📊 3. Dataset
 
-**New Plant Diseases Dataset (Augmented)**
-
-- Source: Kaggle
 - Approximately 87,000 images.
 - 38 classification classes.
 - Includes healthy and diseased plant images.
 - Complete set of 38 classes used.
 
-[View and Download Dataset](https://www.kaggle.com/datasets/vipoooool/new-plant-diseases-dataset)
+Dataset:
+https://drive.google.com/file/d/12eYSalTG4fN4n944PQGZXwHEYOvGskc1/view?usp=sharing
 
 ## 💻 4. Technology Stack
 
@@ -49,7 +48,7 @@ The project explores how artificial intelligence can support smarter and more in
 |---|---|
 | Next.js | Frontend |
 | FastAPI | Backend |
-| Python | Machine Learning |
+| TensorFlow, Matplotlib, Pandas, Numpy, Scikit-learn | Machine Learning |
 | CNN | Image Classification |
 | ResNet18 | Image Classification |
 | uv | Python Dependency Management |
@@ -60,8 +59,9 @@ The project explores how artificial intelligence can support smarter and more in
 1. User uploads a plant leaf image.
 2. The image is processed by the backend.
 3. The trained AI model analyzes the image.
-4. The system predicts the corresponding disease category.
-5. The result is displayed to the user.
+4. We use a local model using Ollama to answer user's queries
+5. The system predicts the corresponding disease category.
+6. The result is displayed to the user.
 
 ## 🤖 6. AI Tools Used
 
