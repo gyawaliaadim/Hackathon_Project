@@ -1,4 +1,4 @@
-# 🌱 KHETILENSE
+# 🌱 KHETILENS
 ### AI-Powered Plant Disease Detection for Agriculture in Nepal
 
 **Hackathon Theme: AI for Climate Change**
