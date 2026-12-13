@@ -1,6 +1,10 @@
 # 🌱 KHETILENSE
 ### AI-Powered Plant Disease Detection
-<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/940467b6-d1c2-4c5d-b6a9-2333d22f7489" />
+
+<img width="1536" height="864" alt="image" src="https://github.com/user-attachments/assets/025f77b8-e2f2-4129-b3ae-dec763497ea5" />
+
+## Working Demo
+https://drive.google.com/file/d/1bza41fQhfXZi0uFXlZbylWo-5s440os5/view?usp=sharing
 
 **Hackathon Theme:** AI for Climate Change
 
@@ -83,8 +87,8 @@ https://drive.google.com/file/d/12eYSalTG4fN4n944PQGZXwHEYOvGskc1/view?usp=shari
 <p align="center">
 
 📸 Screenshots
+<img width="1344" height="756" alt="image" src="https://github.com/user-attachments/assets/940467b6-d1c2-4c5d-b6a9-2333d22f7489" />
 
-<img width="1536" height="864" alt="image" src="https://github.com/user-attachments/assets/025f77b8-e2f2-4129-b3ae-dec763497ea5" />
 <img width="1536" height="864" alt="image" src="https://github.com/user-attachments/assets/d1dc7995-853e-4879-9015-be26ad780749" />
 <img width="1536" height="864" alt="image" src="https://github.com/user-attachments/assets/5fda8407-e5ed-4ab3-b690-a0cf7e5eda59" />
 
