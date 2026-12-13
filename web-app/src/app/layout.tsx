@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Hackathon Studio",
+  title: "Kheti Lens",
   description: "Image inference & chat workspace",
 };
 

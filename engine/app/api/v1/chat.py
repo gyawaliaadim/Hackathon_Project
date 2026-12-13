@@ -59,9 +59,10 @@ OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "tinyllama")
 
 def _ask_ollama(disease: Optional[str], question: str) -> Optional[str]:
     system_prompt = (
-        "You are a concise agricultural and plant-pathology assistant helping with "
-        "PlantVillage crop leaf disease questions. Give practical, clear advice. First explain what the disease is, then only ",
-    )
+    "You are a concise agricultural and plant-pathology assistant helping with "
+    "PlantVillage crop leaf disease questions. Give practical, clear advice. "
+    "First explain what the disease is, then provide relevant recommendations."
+)
     user_prompt = (
         f"Detected crop/disease: {disease}\nQuestion: {question}"
         if disease

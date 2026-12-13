@@ -1,17 +1,18 @@
 "use client";
 
-import React from "react";
-import { Button } from "@/components/ui/button";
-import { useNavigation } from "@/store/NavigationContext";
-import Image from "next/image";
+import { useState } from "react";
+import type { Scan } from "@/lib/api";
+import Hero from "@/components/home/Hero";
+import ScanSection from "@/components/home/ScanSection";
+import AssistantSection from "@/components/home/AssistantSection";
+import Explore from "@/components/home/Explore";
 
 const Home = () => {
-  const { navigate } = useNavigation();
-
   return (
-    <div>
-      Home
-    </div>
+    <main>
+      <Hero />
+      <Explore />
+    </main>
   );
 };
 

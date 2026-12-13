@@ -129,3 +129,30 @@
     @apply font-sans;
   }
 }
+
+html { scroll-behavior: smooth; }
+
+.font-display { font-family: var(--font-display), Georgia, serif; }
+.font-ui { font-family: var(--font-ui), system-ui, sans-serif; }
+.font-data { font-family: var(--font-data), ui-monospace, monospace; }
+
+@keyframes kl-rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+@keyframes kl-spin { to { transform: rotate(360deg); } }
+@keyframes kl-sweep { from { transform: translateY(0); } to { transform: translateY(340px); } }
+@keyframes kl-scan { from { top: 4%; } to { top: 94%; } }
+@keyframes kl-dot {
+  0%, 80%, 100% { opacity: .25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+.kl-rise { animation: kl-rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+.kl-rise-2 { animation-delay: .12s; }
+.kl-spin { animation: kl-spin 60s linear infinite; }
+.kl-sweep { animation: kl-sweep 3.2s ease-in-out infinite alternate; }
+.kl-scanline { animation: kl-scan 1.6s ease-in-out infinite alternate; }
+.kl-dot { animation: kl-dot 1.2s infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .kl-rise, .kl-spin, .kl-sweep, .kl-scanline, .kl-dot { animation: none; }
+}
