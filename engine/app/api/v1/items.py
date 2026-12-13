@@ -1,14 +1,10 @@
-import io
 import uuid
-import matplotlib
+from typing import Optional
 
-matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import numpy as np
 from fastapi import APIRouter, File, HTTPException, Query, UploadFile
 from fastapi.responses import Response
 from pydantic import BaseModel
-from sqlalchemy import Column, LargeBinary, String
+from sqlalchemy import Column, LargeBinary, String, Text
 from sqlalchemy.orm import Session, declarative_base
 
 from app.core.database import SessionLocal
@@ -23,13 +19,14 @@ class ITEM(Base):
 
     item_id = Column(String, primary_key=True, index=True)
     filename = Column(String, nullable=False)
+    disease = Column(Text, nullable=True)  # returned disease text from predict()
     original_image = Column(LargeBinary, nullable=True)  # image sent by user
-    output_image = Column(LargeBinary, nullable=True)    # combined 1x3 plot received from AI
 
 
 class ItemUploadResponse(BaseModel):
     item_id: str
     filename: str
+    disease: Optional[str] = None
     status: str
     message: str
 
@@ -37,32 +34,17 @@ class ItemUploadResponse(BaseModel):
 router = APIRouter(prefix="/items", tags=["ITEMs"])
 
 
-def build_comparison_plot_bytes(
-    img_rgb: np.ndarray,
-    prob_map: np.ndarray,
-    pred_mask: np.ndarray,
-) -> bytes:
-    fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-    axes[0].imshow(img_rgb)
-    axes[0].set_title("Satellite Image")
-    axes[1].imshow(prob_map, cmap="jet")
-    axes[1].set_title("Probability Map")
-    axes[2].imshow(pred_mask, cmap="gray")
-    axes[2].set_title("Predicted Lake Mask")
-
-    for ax in axes:
-        ax.axis("off")
-
-    plt.tight_layout()
-
-    buf = io.BytesIO()
-    try:
-        fig.savefig(buf, format="png", dpi=150)
-        buf.seek(0)
-        return buf.getvalue()
-    finally:
-        plt.close(fig)
-        buf.close()
+def _extract_disease(pred_result) -> str:
+    if isinstance(pred_result, str):
+        return pred_result.strip()
+    if isinstance(pred_result, dict):
+        return str(
+            pred_result.get("disease")
+            or pred_result.get("label")
+            or pred_result.get("prediction")
+            or pred_result
+        ).strip()
+    return str(pred_result).strip()
 
 
 @router.post("/", response_model=ItemUploadResponse)
@@ -71,16 +53,18 @@ async def upload_item(file: UploadFile = File(...)):
     try:
         item_id = str(uuid.uuid4())
         contents = await file.read()
+        if not contents:
+            raise HTTPException(status_code=400, detail="Uploaded file is empty")
         await file.seek(0)
 
-        img_rgb, prob_map, pred_mask = await predict(file)
-        output_bytes = build_comparison_plot_bytes(img_rgb, prob_map, pred_mask)
+        pred_result = await predict(file)
+        disease_text = _extract_disease(pred_result)
 
         new_item = ITEM(
             item_id=item_id,
             filename=file.filename or "upload.png",
+            disease=disease_text,
             original_image=contents,
-            output_image=output_bytes,
         )
 
         db.add(new_item)
@@ -90,9 +74,13 @@ async def upload_item(file: UploadFile = File(...)):
         return ItemUploadResponse(
             item_id=item_id,
             filename=new_item.filename,
+            disease=new_item.disease,
             status="success",
-            message="Image processed and output plot saved successfully",
+            message="Image processed and disease saved successfully",
         )
+    except HTTPException:
+        db.rollback()
+        raise
     except Exception as e:
         db.rollback()
         raise HTTPException(status_code=500, detail=str(e))
@@ -105,7 +93,14 @@ def get_items():
     db: Session = SessionLocal()
     try:
         items = db.query(ITEM).all()
-        return [{"item_id": item.item_id, "filename": item.filename} for item in items]
+        return [
+            {
+                "item_id": item.item_id,
+                "filename": item.filename,
+                "disease": item.disease,
+            }
+            for item in items
+        ]
     finally:
         db.close()
 
@@ -121,7 +116,11 @@ def get_item(item_id: str):
     if not doc:
         raise HTTPException(status_code=404, detail="ITEM not found")
 
-    return {"item_id": doc.item_id, "filename": doc.filename}
+    return {
+        "item_id": doc.item_id,
+        "filename": doc.filename,
+        "disease": doc.disease,
+    }
 
 
 @router.delete("/{item_id}")
@@ -141,7 +140,7 @@ def delete_item(item_id: str):
 @router.get("/{item_id}/download")
 def download_item(
     item_id: str,
-    kind: str = Query("original", pattern="^(original|output|mask)$"),
+    kind: str = Query("original", pattern="^(original|disease)$"),
 ):
     db: Session = SessionLocal()
     try:
@@ -152,14 +151,14 @@ def download_item(
     if not doc:
         raise HTTPException(status_code=404, detail="ITEM not found")
 
-    is_output = kind in ("output", "mask")
-    blob = doc.output_image if is_output else doc.original_image
-    if not blob:
-        raise HTTPException(status_code=404, detail=f"{kind} image not found")
+    if kind == "disease":
+        return {"item_id": doc.item_id, "disease": doc.disease}
 
-    out_name = f"output_{doc.filename}.png" if is_output else doc.filename
+    if not doc.original_image:
+        raise HTTPException(status_code=404, detail="original image not found")
+
     return Response(
-        content=blob,
-        media_type="image/png" if is_output else "application/octet-stream",
-        headers={"Content-Disposition": f'inline; filename="{out_name}"'},
+        content=doc.original_image,
+        media_type="application/octet-stream",
+        headers={"Content-Disposition": f'inline; filename="{doc.filename}"'},
     )

@@ -1,10 +1,13 @@
+import inspect
 from datetime import datetime, timezone
 from typing import Optional
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import Column, DateTime, Integer, JSON, String, Text
-from sqlalchemy.orm import declarative_base, Session
+from sqlalchemy.orm import Session, declarative_base
 
+from app.api.v1.items import ITEM
 from app.core.database import SessionLocal
 
 Base = declarative_base()
@@ -35,18 +38,35 @@ class ChatResponse(BaseModel):
 router = APIRouter(prefix="/chat", tags=["Chat"])
 
 
+def _call_chat_service(chat_fn, item_id: str, question: str, disease: Optional[str]):
+    params = inspect.signature(chat_fn).parameters
+    if "disease" in params:
+        return chat_fn(item_id=item_id, question=question, disease=disease)
+    if len(params) == 1:
+        return chat_fn(ChatRequest(item_id=item_id, question=question))
+    return chat_fn(item_id, question)
+
+
 def generate_ai_reply(db: Session, item_id: str, question: str) -> str:
+    item = db.query(ITEM).filter(ITEM.item_id == item_id).first()
+    disease = item.disease if item else None
+    enriched_question = (
+        f"[Detected disease: {disease}] {question}" if disease else question
+    )
+
     try:
         from app.services.chat_services.chat_service import chat  # type: ignore
 
-        res = chat(ChatRequest(item_id=item_id, question=question))
+        res = _call_chat_service(chat, item_id, enriched_question, disease)
         if isinstance(res, str):
             return res
         if hasattr(res, "answer") and res.answer:
             return res.answer
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"[chat] AI service fallback triggered: {e}")
 
+    if disease:
+        return f"Detected disease: {disease}. Question about {item_id}: {question}"
     return f"Received your question about item {item_id}: {question}"
 
 
