@@ -116,8 +116,8 @@ The pretrained MobileNetV2 base extracts image features, which are passed throug
 | Framework | TensorFlow / Keras |
 | Input dimensions | 128 × 128 RGB |
 | Batch size | 64 |
-| Initial training | 3 epochs |
-| Fine-tuning | 3 epochs |
+| Initial training | 12 epochs |
+| Fine-tuning | 12 epochs |
 | Classification classes | 38 |
 | Parameters | Approximately 2.4 million |
 
@@ -291,7 +291,7 @@ You can configure another model or Ollama server using:
 
 ```env
 OLLAMA_URL=your_ollama_server_url
-OLLAMA_MODEL=your_model_name
+OLLAMA_MODEL=tinytinyllama
 ```
 
 ### 4. Start the Backend
@@ -334,7 +334,7 @@ http://localhost:3000
 If your backend runs on a different address, configure:
 
 ```env
-NEXT_PUBLIC_API_BASE_URL=your_backend_url
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/
 ```
 
 ## 🔌 API Reference
